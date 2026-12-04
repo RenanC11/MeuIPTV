@@ -23,11 +23,18 @@ jobs:
         with:
           gradle-version: "8.7"
 
+      - name: Encontrar a pasta do projeto
+        run: |
+          F=$(find . -name settings.gradle.kts -not -path './.git/*' | head -1)
+          if [ -z "$F" ]; then echo "settings.gradle.kts não encontrado no repositório"; exit 1; fi
+          echo "PROJ=$(dirname "$F")" >> $GITHUB_ENV
+          echo "Projeto em: $(dirname "$F")"
+
       - name: Compilar APK
-        run: gradle assembleRelease --no-daemon
+        run: cd "$PROJ" && gradle assembleRelease --no-daemon
 
       - name: Renomear APK
-        run: cp app/build/outputs/apk/release/app-release.apk MeuIPTV.apk
+        run: cp "$PROJ/app/build/outputs/apk/release/app-release.apk" MeuIPTV.apk
 
       - name: Guardar APK no build
         uses: actions/upload-artifact@v4
